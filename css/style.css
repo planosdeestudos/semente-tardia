@@ -1,0 +1,1057 @@
+/* Semente Tardia - theme and layout.
+ * Sizes are written in game pixels and multiplied by --u (stage scale),
+ * so the interface keeps its proportions when the window is resized.
+ */
+
+:root {
+  --u: 2;                 /* stage scale, set by main.js */
+  --ts: 1;                /* text scale, set by the Large text option */
+  --fs-s: calc(6px * var(--u) * var(--ts));
+  --fs-m: calc(7px * var(--u) * var(--ts));
+  --fs-d: calc(8px * var(--u) * var(--ts));
+  --fs-l: calc(10px * var(--u) * var(--ts));
+  --fs-xl: calc(18px * var(--u) * var(--ts));
+  --line: calc(1px * var(--u));
+  --ink: #2a1f1a;
+  --paper: #f5efe0;
+  --panel-bg: rgba(42, 31, 26, 0.88);
+  --panel-text: #f7efdc;
+  --gold: #e8c76a;
+  --energy: #f2b53a;
+  --autoestima: #8fb8e0;
+  --aprovacao: #d28ae0;
+  --good: #bfe38a;
+  --bad: #ffb3a7;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #14100d;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button { font-family: inherit; }
+
+.hidden { display: none !important; }
+
+/* ---- Stage: canvas plus HTML layers, sized by main.js ---- */
+#stage {
+  position: relative;
+  width: 960px;
+  height: 540px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 0 0 calc(2px * var(--u)) var(--ink);
+}
+
+#game {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#hud { z-index: 5; }
+#feedback { z-index: 6; }
+.dialogue-layer { z-index: 8; }
+.toast-layer { z-index: 25; }
+
+.fade {
+  z-index: 40;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+
+.fade.on { opacity: 1; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 14, 10, 0.6);
+}
+
+/* ---- Panels and text ---- */
+.panel {
+  background: var(--panel-bg);
+  color: var(--panel-text);
+  border: var(--line) solid #120c09;
+  border-radius: calc(3px * var(--u));
+  box-shadow: inset 0 0 0 var(--line) rgba(232, 199, 106, 0.22);
+  padding: calc(4px * var(--u)) calc(6px * var(--u));
+}
+
+.paper {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.note {
+  margin: calc(3px * var(--u)) 0 0;
+  font-size: var(--fs-s);
+  line-height: 1.35;
+  opacity: 0.9;
+}
+
+/* ---- HUD ---- */
+.hud-left,
+.hud-right,
+.hud-tasks,
+.hud-farm {
+  position: absolute;
+}
+
+.hud-left {
+  left: calc(4px * var(--u));
+  top: calc(4px * var(--u));
+}
+
+.hud-right {
+  right: calc(4px * var(--u));
+  top: calc(4px * var(--u));
+}
+
+.hud-tasks {
+  left: calc(4px * var(--u));
+  bottom: calc(4px * var(--u));
+  max-width: calc(170px * var(--u));
+}
+
+/* The farm panel (campo only): under the stat bars, top right. */
+.hud-farm {
+  right: calc(4px * var(--u));
+  top: calc(48px * var(--u));
+  max-width: calc(200px * var(--u));
+  text-align: right;
+}
+
+.hud-farm .hud-line {
+  white-space: normal;
+}
+
+.hud-line {
+  font-size: var(--fs-s);
+  font-weight: bold;
+  margin-bottom: calc(2px * var(--u));
+  white-space: nowrap;
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: calc(4px * var(--u));
+  font-size: var(--fs-s);
+  margin: calc(1px * var(--u)) 0;
+  white-space: nowrap;
+}
+
+.stat-label { width: calc(40px * var(--u)); }
+
+.stat-value {
+  width: calc(18px * var(--u));
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  position: relative;
+  width: calc(50px * var(--u));
+  height: calc(5px * var(--u));
+  background: rgba(0, 0, 0, 0.5);
+  border: var(--line) solid #120c09;
+}
+
+.bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  transition: width 0.3s ease-out;
+}
+
+.bar-energy { background: var(--energy); }
+.bar-autoestima { background: var(--autoestima); }
+.bar-aprovacao { background: var(--aprovacao); }
+
+.panel-title {
+  font-size: var(--fs-s);
+  font-weight: bold;
+  color: var(--gold);
+  margin-bottom: calc(2px * var(--u));
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-s);
+}
+
+.task-list li {
+  display: flex;
+  align-items: center;
+  gap: calc(4px * var(--u));
+  margin: calc(2px * var(--u)) 0;
+}
+
+.task-list .box {
+  flex: 0 0 auto;
+  width: calc(7px * var(--u));
+  height: calc(7px * var(--u));
+  border: var(--line) solid var(--gold);
+  font-size: calc(6px * var(--u));
+  line-height: calc(6px * var(--u));
+  text-align: center;
+}
+
+.task-list li.done .box {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.task-list li.done {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.pressure {
+  position: absolute;
+  left: 50%;
+  top: calc(4px * var(--u));
+  transform: translateX(-50%);
+  font-size: var(--fs-s);
+  white-space: nowrap;
+  padding: calc(2px * var(--u)) calc(6px * var(--u));
+  background: rgba(70, 20, 20, 0.85);
+  border: var(--line) solid #2a0d0d;
+  border-radius: calc(3px * var(--u));
+  color: #ffd9d2;
+}
+
+.prompt,
+.thought {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  font-size: var(--fs-s);
+  border-radius: calc(4px * var(--u));
+  padding: calc(2px * var(--u)) calc(5px * var(--u));
+}
+
+.prompt {
+  background: var(--panel-bg);
+  color: var(--panel-text);
+  border: var(--line) solid #120c09;
+}
+
+.thought {
+  background: #fff7e6;
+  color: var(--ink);
+  border: var(--line) solid var(--ink);
+  font-style: italic;
+}
+
+/* ---- Dialogue ---- */
+.dialogue-layer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(4px * var(--u));
+  padding: calc(6px * var(--u));
+}
+
+.choices {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(3px * var(--u));
+  width: min(70%, calc(280px * var(--u)));
+}
+
+.choice-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: calc(4px * var(--u));
+  text-align: left;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--line) solid var(--ink);
+  border-radius: calc(2px * var(--u));
+  padding: calc(4px * var(--u)) calc(6px * var(--u));
+  font-size: var(--fs-m);
+}
+
+.choice-btn .mark {
+  width: 1em;
+  visibility: hidden;
+}
+
+.choice-btn.selected,
+.choice-btn:hover {
+  background: #fff3c4;
+  font-weight: bold;
+}
+
+.choice-btn.selected .mark { visibility: visible; }
+
+.dialogue-box {
+  position: relative;
+  pointer-events: auto;
+  width: min(96%, calc(380px * var(--u)));
+  min-height: calc(46px * var(--u));
+  background: var(--paper);
+  color: var(--ink);
+  border: calc(2px * var(--u)) solid var(--ink);
+  border-radius: calc(2px * var(--u));
+  padding: calc(9px * var(--u)) calc(10px * var(--u)) calc(7px * var(--u));
+  box-shadow: 0 calc(2px * var(--u)) 0 rgba(0, 0, 0, 0.35);
+}
+
+.speaker-tag {
+  position: absolute;
+  left: calc(8px * var(--u));
+  top: calc(-10px * var(--u));
+  background: var(--ink);
+  color: var(--gold);
+  font-size: var(--fs-s);
+  font-weight: bold;
+  padding: calc(1px * var(--u)) calc(6px * var(--u));
+  border-radius: calc(2px * var(--u));
+}
+
+.speaker-tag:empty { display: none; }
+
+.dialogue-text {
+  margin: 0;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  font-size: var(--fs-d);
+  line-height: 1.35;
+  min-height: 2.7em;
+}
+
+.next-hint {
+  position: absolute;
+  right: calc(8px * var(--u));
+  bottom: calc(4px * var(--u));
+  font-size: var(--fs-s);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to { visibility: hidden; }
+}
+
+/* ---- Buttons and popups ---- */
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5px * var(--u));
+  margin-top: calc(6px * var(--u));
+}
+
+.menu-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  min-width: calc(150px * var(--u));
+  background: var(--paper);
+  color: var(--ink);
+  border: calc(2px * var(--u)) solid var(--ink);
+  border-radius: calc(3px * var(--u));
+  padding: calc(5px * var(--u)) calc(10px * var(--u));
+  font-size: var(--fs-m);
+  font-weight: bold;
+  box-shadow: 0 calc(2px * var(--u)) 0 var(--ink);
+}
+
+.menu-btn.selected,
+.menu-btn:hover {
+  background: #fff3c4;
+  transform: translateY(calc(-1px * var(--u)));
+}
+
+.menu-btn:focus { outline: none; }
+
+.menu-btn:active {
+  transform: translateY(calc(1px * var(--u)));
+  box-shadow: none;
+}
+
+.popup {
+  pointer-events: auto;
+  width: min(86%, calc(270px * var(--u)));
+  padding: calc(10px * var(--u));
+  text-align: center;
+}
+
+.popup-title {
+  margin: 0 0 calc(4px * var(--u));
+  font-size: var(--fs-l);
+  color: var(--gold);
+}
+
+.popup-desc {
+  margin: 0;
+  font-size: var(--fs-m);
+  line-height: 1.4;
+}
+
+/* ---- Title screen ---- */
+.title-screen { background: transparent; }
+
+.title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 9%;
+  pointer-events: none;
+}
+
+.game-title {
+  margin: 0;
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: var(--fs-xl);
+  color: #fff7e6;
+  letter-spacing: 0.02em;
+  text-shadow: 0 calc(2px * var(--u)) 0 #5a2f1e,
+               0 0 calc(10px * var(--u)) rgba(255, 220, 150, 0.6);
+}
+
+.tagline {
+  margin: calc(4px * var(--u)) 0 0;
+  font-size: var(--fs-m);
+  font-style: italic;
+  color: #fff0d0;
+  text-shadow: 0 1px 0 #3a2418;
+}
+
+.title-screen .menu-btn { background: rgba(245, 239, 224, 0.92); }
+
+.title-screen .note {
+  color: #fff0d0;
+  text-shadow: 0 1px 0 #3a2418;
+}
+
+/* ---- Settings ---- */
+.settings-rows {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4px * var(--u));
+  margin-top: calc(6px * var(--u));
+}
+
+.setting-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: calc(10px * var(--u));
+  min-width: calc(220px * var(--u));
+  background: rgba(245, 239, 224, 0.1);
+  color: var(--panel-text);
+  border: var(--line) solid #120c09;
+  border-radius: calc(2px * var(--u));
+  padding: calc(4px * var(--u)) calc(8px * var(--u));
+  font-size: var(--fs-m);
+}
+
+.setting-btn.selected { background: rgba(232, 199, 106, 0.35); }
+
+/* ---- Diary ---- */
+.diary-panel {
+  pointer-events: auto;
+  width: min(92%, calc(330px * var(--u)));
+  height: min(88%, calc(200px * var(--u)));
+  display: flex;
+  flex-direction: column;
+}
+
+.diary-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(4px * var(--u));
+}
+
+.diary-head .popup-title {
+  margin: 0;
+  text-align: left;
+}
+
+.paper .popup-title { color: var(--ink); }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(3px * var(--u));
+}
+
+.tab-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  border: var(--line) solid currentColor;
+  border-radius: calc(2px * var(--u));
+  padding: calc(2px * var(--u)) calc(6px * var(--u));
+  font-size: var(--fs-s);
+}
+
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.diary-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: calc(4px * var(--u));
+  padding-right: calc(4px * var(--u));
+  font-size: var(--fs-s);
+  line-height: 1.45;
+}
+
+.entry {
+  border-bottom: var(--line) dashed rgba(42, 31, 26, 0.35);
+  padding: calc(3px * var(--u)) 0;
+}
+
+.entry .when { font-weight: bold; }
+
+/* ---- Endings and credits ---- */
+.ending-screen { background: rgba(12, 9, 7, 0.88); }
+
+.ending-wrap {
+  pointer-events: auto;
+  width: min(90%, calc(340px * var(--u)));
+  text-align: center;
+  color: #fff7e6;
+}
+
+.ending-title {
+  margin: 0 0 calc(6px * var(--u));
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: var(--fs-xl);
+  color: var(--gold);
+  letter-spacing: 0.03em;
+}
+
+.ending-text {
+  margin: 0 0 calc(8px * var(--u));
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: var(--fs-d);
+  line-height: 1.5;
+}
+
+.ending-credits {
+  margin-top: calc(6px * var(--u));
+  font-size: var(--fs-s);
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+/* ---- Toasts and floating feedback ---- */
+.toast-layer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(3px * var(--u));
+  padding-top: calc(26px * var(--u));
+}
+
+.toast {
+  background: var(--panel-bg);
+  color: var(--panel-text);
+  border: var(--line) solid #120c09;
+  border-radius: calc(3px * var(--u));
+  padding: calc(3px * var(--u)) calc(8px * var(--u));
+  font-size: var(--fs-s);
+  animation: toastIn 0.3s ease-out;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(calc(-4px * var(--u))); }
+  to { opacity: 1; transform: none; }
+}
+
+.float-text {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  font-size: var(--fs-m);
+  font-weight: bold;
+  text-shadow: 0 var(--line) 0 #120c09, 0 0 calc(4px * var(--u)) #000;
+  animation: floatUp 1.1s ease-out forwards;
+}
+
+.float-good { color: var(--good); }
+.float-bad { color: var(--bad); }
+.float-neutral { color: #fff3c4; }
+
+@keyframes floatUp {
+  0% { opacity: 0; margin-top: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; margin-top: calc(-16px * var(--u)); }
+}
+
+/* ---- Screen shake (Settings > Tremor de tela) ---- */
+#stage.shake { animation: shake 0.3s linear; }
+
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(calc(-2px * var(--u)), calc(1px * var(--u))); }
+  50% { transform: translate(calc(2px * var(--u)), calc(-1px * var(--u))); }
+  75% { transform: translate(calc(-1px * var(--u)), calc(2px * var(--u))); }
+}
+
+/* ---- Accessibility options (classes set on body) ---- */
+:root.large-text { --ts: 1.3; }
+
+body.high-contrast .panel { background: #000; color: #fff; border-color: #fff; }
+
+body.high-contrast .paper,
+body.high-contrast .dialogue-box {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+
+body.high-contrast .speaker-tag { background: #000; color: #ffe600; }
+
+body.high-contrast .menu-btn,
+body.high-contrast .choice-btn {
+  background: #fff;
+  color: #000;
+  border-color: #000;
+}
+
+body.high-contrast .menu-btn.selected,
+body.high-contrast .menu-btn:hover,
+body.high-contrast .choice-btn.selected,
+body.high-contrast .choice-btn:hover {
+  background: #ffe600;
+  color: #000;
+}
+
+body.high-contrast .bar { background: #000; border-color: #fff; }
+
+body.high-contrast .game-title,
+body.high-contrast .tagline,
+body.high-contrast .title-screen .note {
+  color: #fff;
+  text-shadow: none;
+}
+
+body.high-contrast .setting-btn {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+
+body.high-contrast .setting-btn.selected {
+  background: #ffe600;
+  color: #000;
+}
+
+body.high-contrast .thought,
+body.high-contrast .prompt,
+body.high-contrast .pressure {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .next-hint,
+  .toast,
+  .float-text,
+  #stage.shake { animation: none !important; }
+
+  .bar-fill { transition: none; }
+}
+
+/* ---- Minigames (minigames*.js) ---- */
+
+/* The minigame layer covers the stage and never takes clicks. */
+.mg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+/* Title, hint, status and timer, centred at the top of the view. */
+.mg-top {
+  position: absolute;
+  left: 50%;
+  top: calc(4px * var(--u));
+  transform: translateX(-50%);
+  width: min(92%, calc(300px * var(--u)));
+  text-align: center;
+}
+
+.mg-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6px * var(--u));
+}
+
+.mg-title .panel-title {
+  margin: 0;
+}
+
+.mg-top .note {
+  margin: calc(2px * var(--u)) 0 0;
+}
+
+.mg-status {
+  margin: calc(3px * var(--u)) 0 0;
+  white-space: normal;
+}
+
+.mg-tag {
+  padding: calc(1px * var(--u)) calc(5px * var(--u));
+  font-size: var(--fs-s);
+  white-space: nowrap;
+  color: #ffd9d2;
+  background: rgba(70, 20, 20, 0.85);
+  border: var(--line) solid #2a0d0d;
+  border-radius: calc(3px * var(--u));
+}
+
+/* The result card, centred on the view. */
+.mg-result {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mg-result-body {
+  margin-top: calc(4px * var(--u));
+}
+
+.mg-result-body .note {
+  margin: calc(3px * var(--u)) 0 0;
+}
+
+/* The HUD steps aside while a minigame is open. Browsers without :has() keep the HUD. */
+#view:has(> .mg-layer:not(.hidden)) #hud {
+  visibility: hidden;
+}
+
+body.high-contrast .mg-tag {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+
+/* ---- Labels above people, and cards (ui_hud.js) ---- */
+
+/* Ambient speech: a bubble above the speaker, with a name tag for people. */
+.speech {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  max-width: calc(150px * var(--u));
+  background: #fff7e6;
+  color: var(--ink);
+  border: var(--line) solid var(--ink);
+  border-radius: calc(4px * var(--u));
+  padding: calc(3px * var(--u)) calc(5px * var(--u));
+  font-size: var(--fs-s);
+  line-height: 1.35;
+  text-align: left;
+}
+
+.speech-name {
+  display: block;
+  font-weight: bold;
+  color: #7c2a22;
+}
+
+/* Animals have no name tag: their lines are plain captions over the grass. */
+.speech.caption {
+  background: none;
+  border: none;
+  padding: 0;
+  max-width: calc(120px * var(--u));
+  color: #fff7e6;
+  font-style: italic;
+  text-align: center;
+  text-shadow: 0 var(--line) 0 #120c09, 0 0 calc(3px * var(--u)) #000;
+}
+
+body.high-contrast .speech {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+
+body.high-contrast .speech-name { color: #ffe600; }
+
+body.high-contrast .speech.caption {
+  background: #000;
+  border: var(--line) solid #fff;
+  text-shadow: none;
+}
+
+/* Day and sleep cards: a paper panel with a short entrance. */
+.card {
+  width: min(86%, calc(300px * var(--u)));
+  text-align: center;
+  animation: cardIn 0.35s ease-out;
+}
+
+.card-body { margin-top: calc(4px * var(--u)); }
+
+.card-body .popup-desc { margin: calc(3px * var(--u)) 0 0; }
+
+.card-hint { margin-top: calc(6px * var(--u)); }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(calc(4px * var(--u))); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}
+
+/* ---- Menus (ui_menus.js) ---- */
+
+/* A button that cannot be pressed right now, such as Continue with no save. */
+.menu-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ---- Touch screens: the game view, the on-screen controls, tap sizes ----
+ * touch.js shows the controls; fit() in main.js sets --view-h and the portrait class.
+ */
+
+:root {
+  --view-h: 100%;                              /* height of the game view; fit() sets it upright */
+  --safe-top: env(safe-area-inset-top, 0px);   /* the notch, upright */
+}
+
+html, body { overscroll-behavior: none; }
+
+@supports (height: 100dvh) {
+  html, body { height: 100dvh; }
+}
+
+/* No double-tap zoom, and no long-press menus on the stage. */
+#stage {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+/* The canvas and the HUD: the whole stage, except upright on a touch screen. */
+#view {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--view-h);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+#stage.portrait #view { top: var(--safe-top); }
+
+/* A minigame's result card takes a tap as well as the action key. */
+.mg-result {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* The diary scrolls under a finger. */
+.diary-body { touch-action: pan-y; }
+
+.diary-foot { margin-top: calc(4px * var(--u)); }
+
+.diary-foot .menu-btn {
+  margin-top: 0;
+  min-width: calc(110px * var(--u));
+}
+
+/* Touch screens: text a little larger, and tap targets 36 to 44 px tall.
+ * The large-text setting wins over this. */
+:root.touch-ui:not(.large-text) { --ts: 1.2; }
+.touch-ui .menu-btn { min-height: 44px; }
+.touch-ui .choice-btn { min-height: 40px; }
+.touch-ui .tab-btn { min-height: 36px; min-width: 48px; }
+.touch-ui .setting-btn { min-height: 40px; }
+
+/* On-screen controls. Sized in CSS pixels, so a finger hits them at any scale. */
+.touch {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.touch-btn {
+  pointer-events: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  background: rgba(42, 31, 26, 0.62);
+  color: var(--panel-text);
+  border: 2px solid rgba(232, 199, 106, 0.75);
+  border-radius: 12px;
+  font: bold 14px/1 "Trebuchet MS", "Segoe UI", Verdana, Arial, sans-serif;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.touch-btn:focus { outline: none; }
+
+.touch-btn.down {
+  background: rgba(232, 199, 106, 0.85);
+  color: var(--ink);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+/* The D-pad, bottom left. */
+.touch-dpad {
+  position: absolute;
+  left: calc(10px + env(safe-area-inset-left, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 46px);
+  gap: 4px;
+}
+
+.touch-dir { font-size: 16px; }
+.touch-up { grid-column: 2; grid-row: 1; }
+.touch-left { grid-column: 1; grid-row: 2; }
+.touch-right { grid-column: 3; grid-row: 2; }
+.touch-down { grid-column: 2; grid-row: 3; }
+
+/* The action button and the small buttons, bottom right. */
+.touch-actions {
+  position: absolute;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.touch-small { display: flex; gap: 6px; }
+
+.touch-pill {
+  height: 40px;
+  min-width: 78px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.touch-big {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(245, 239, 224, 0.92);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+/* The fence's number keys, bottom right. */
+.touch-keys {
+  position: absolute;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(2, 60px);
+  grid-template-rows: repeat(2, 56px);
+  gap: 8px;
+}
+
+.touch-key { font-size: 14px; }
+
+/* On the campo the seed keys (1 and 2) sit above the action buttons. */
+.touch.farm-keys .touch-keys {
+  bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(2, 56px);
+  grid-template-rows: 48px;
+}
+
+/* A short line that shows only upright, where the view is small. */
+.touch-hint {
+  display: none;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 6px;
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: #fff0d0;
+  text-shadow: 0 1px 0 #120c09;
+}
+
+/* Upright: the controls sit below the view, and the hint shows at their top. */
+#stage.portrait .touch-hint { display: block; }
+#stage.portrait .touch { top: calc(var(--view-h) + var(--safe-top)); }
+
+/* Upright: the small buttons stack above the action button, clear of the D-pad's right side. */
+#stage.portrait .touch-small { flex-direction: column; align-items: flex-end; }
+
+/* Landscape on a touch screen: the task list moves under the day panel, clear of the D-pad.
+ * The day panel ends near 45 px (in design units), so the list starts just below it. */
+.touch-ui #stage:not(.portrait) .hud-tasks {
+  top: calc(48px * var(--u));
+  bottom: auto;
+}

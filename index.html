@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>Semente Tardia</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- The game view: canvas and HUD. Upright on a phone, it is the top of the screen. -->
+    <div id="view">
+    <canvas id="game" width="480" height="270"></canvas>
+
+    <!-- HUD: day and energy (top left), self-esteem and approval (top right), tasks (bottom left) -->
+    <div id="hud" class="layer hidden">
+      <div class="panel hud-left">
+        <div id="hud-day" class="hud-line"></div>
+        <div id="hud-time" class="hud-line"></div>
+        <div class="stat-row">
+          <span class="stat-label" data-t="hud.energy"></span>
+          <div class="bar"><div id="bar-energy" class="bar-fill bar-energy"></div></div>
+          <span id="val-energy" class="stat-value"></span>
+        </div>
+      </div>
+
+      <div class="panel hud-right">
+        <div class="stat-row">
+          <span class="stat-label" data-t="hud.autoestima"></span>
+          <div class="bar"><div id="bar-autoestima" class="bar-fill bar-autoestima"></div></div>
+          <span id="val-autoestima" class="stat-value"></span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label" data-t="hud.aprovacao"></span>
+          <div class="bar"><div id="bar-aprovacao" class="bar-fill bar-aprovacao"></div></div>
+          <span id="val-aprovacao" class="stat-value"></span>
+        </div>
+      </div>
+
+      <div class="panel hud-tasks">
+        <div class="panel-title" data-t="hud.tasks"></div>
+        <ul id="task-list" class="task-list"></ul>
+      </div>
+
+      <!-- The farm, on the campo only: seed bag (keys 1 and 2), the plot in front of Acvi, the harvest kept -->
+      <div id="farm-hud" class="panel hud-farm hidden">
+        <div id="farm-seeds" class="hud-line"></div>
+        <div id="farm-ready" class="hud-line"></div>
+        <div id="farm-plot" class="hud-line hidden"></div>
+        <div id="farm-stock" class="hud-line"></div>
+      </div>
+
+      <div id="pressure" class="pressure hidden" data-t="hud.pressure"></div>
+      <div id="prompt" class="prompt hidden"></div>
+      <div id="thought" class="thought hidden"></div>
+    </div>
+
+    <div id="feedback" class="layer"></div>
+    </div>
+
+    <!-- Dialogue box, with choices stacked above it -->
+    <div id="dialogue" class="layer dialogue-layer hidden" role="dialog" aria-live="polite">
+      <div id="choices" class="choices hidden" role="group"></div>
+      <div class="dialogue-box">
+        <div id="dialogue-speaker" class="speaker-tag"></div>
+        <p id="dialogue-text" class="dialogue-text"></p>
+        <div id="dialogue-next" class="next-hint hidden" aria-hidden="true">&#9660;</div>
+      </div>
+    </div>
+
+    <!-- On-screen controls for touch screens (touch.js). Hidden on a keyboard screen. -->
+    <div id="touch" class="touch hidden" aria-hidden="true">
+      <div class="touch-dpad">
+        <button class="touch-btn touch-dir touch-up" data-touch="up">&#9650;</button>
+        <button class="touch-btn touch-dir touch-left" data-touch="left">&#9664;</button>
+        <button class="touch-btn touch-dir touch-right" data-touch="right">&#9654;</button>
+        <button class="touch-btn touch-dir touch-down" data-touch="down">&#9660;</button>
+      </div>
+      <div class="touch-actions">
+        <div class="touch-small">
+          <button class="touch-btn touch-pill" data-touch="observe" data-t="touch.observe"></button>
+          <button class="touch-btn touch-pill" data-touch="diary" data-t="touch.diary"></button>
+          <button class="touch-btn touch-pill" data-touch="pause" data-t="touch.menu"></button>
+        </div>
+        <button class="touch-btn touch-big" data-touch="action" data-t="touch.action"></button>
+      </div>
+      <div class="touch-keys">
+        <button class="touch-btn touch-key" data-touch="key1" data-t="touch.key1"></button>
+        <button class="touch-btn touch-key" data-touch="key2" data-t="touch.key2"></button>
+        <button class="touch-btn touch-key" data-touch="key3" data-t="touch.key3"></button>
+        <button class="touch-btn touch-key" data-touch="key4" data-t="touch.key4"></button>
+      </div>
+      <p class="touch-hint" data-t="touch.rotate"></p>
+    </div>
+
+    <!-- "Fazer sozinho" / "Pedir ajuda" when a task has a helper -->
+    <div id="task-choice" class="screen hidden" role="dialog" aria-labelledby="task-choice-title">
+      <div class="popup panel">
+        <h2 id="task-choice-title" class="popup-title" data-t="task.choiceTitle"></h2>
+        <p id="task-choice-name" class="popup-desc"></p>
+        <div class="menu">
+          <button class="menu-btn" data-action="alone" data-t="task.alone"></button>
+          <p class="note" data-t="task.aloneHint"></p>
+          <button class="menu-btn" data-action="help" data-t="task.askHelp"></button>
+          <p class="note" data-t="task.helpHint"></p>
+          <button class="menu-btn" data-action="cancel" data-t="task.cancel"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title screen -->
+    <div id="menu-title" class="screen title-screen hidden">
+      <div class="title-wrap">
+        <h1 class="game-title" data-t="app.title"></h1>
+        <p class="tagline" data-t="app.tagline"></p>
+        <div class="menu">
+          <button class="menu-btn" data-action="new" data-t="menu.newGame"></button>
+          <button class="menu-btn" data-action="continue" data-t="menu.continue"></button>
+          <button class="menu-btn" data-action="settings" data-t="menu.settings"></button>
+        </div>
+        <p id="title-note" class="note"></p>
+        <p class="note controls" data-t="app.controls"></p>
+      </div>
+    </div>
+
+    <!-- Pause menu -->
+    <div id="menu-pause" class="screen hidden">
+      <div class="popup panel">
+        <h2 class="popup-title" data-t="menu.pauseTitle"></h2>
+        <div class="menu">
+          <button class="menu-btn" data-action="resume" data-t="menu.continue"></button>
+          <button class="menu-btn" data-action="settings" data-t="menu.settings"></button>
+          <button class="menu-btn" data-action="title" data-t="menu.backToTitle"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="menu-settings" class="screen hidden">
+      <div class="popup panel">
+        <h2 class="popup-title" data-t="settings.title"></h2>
+        <div id="settings-rows" class="settings-rows"></div>
+        <p class="note" data-t="settings.hint"></p>
+        <div class="menu">
+          <button class="menu-btn" data-action="back" data-t="menu.back"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm starting over -->
+    <div id="menu-confirm" class="screen hidden">
+      <div class="popup panel">
+        <p class="popup-desc" data-t="menu.confirmNew"></p>
+        <div class="menu">
+          <button class="menu-btn" data-action="yes" data-t="menu.confirmYes"></button>
+          <button class="menu-btn" data-action="no" data-t="menu.confirmNo"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diary (J) -->
+    <div id="diary" class="screen hidden" role="dialog" aria-labelledby="diary-title">
+      <div class="diary-panel panel paper">
+        <div class="diary-head">
+          <h2 id="diary-title" class="popup-title" data-t="diary.title"></h2>
+          <div class="tabs">
+            <button class="tab-btn" data-tab="notes" data-t="diary.tabNotes"></button>
+            <button class="tab-btn" data-tab="reflections" data-t="diary.tabReflections"></button>
+            <button class="tab-btn" data-tab="skills" data-t="diary.tabSkills"></button>
+          </div>
+        </div>
+        <div id="diary-body" class="diary-body"></div>
+        <p class="note" data-t="diary.closeHint"></p>
+        <div class="menu diary-foot">
+          <button id="diary-close" class="menu-btn" data-t="diary.close"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ending card, narration and credits -->
+    <div id="ending" class="screen ending-screen hidden">
+      <div class="ending-wrap">
+        <h2 id="ending-title" class="ending-title"></h2>
+        <p id="ending-text" class="ending-text"></p>
+        <div id="ending-credits" class="ending-credits"></div>
+        <div class="menu">
+          <button class="menu-btn" data-action="title" data-t="menu.backToTitle"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="layer toast-layer"></div>
+    <div id="fade" class="layer fade"></div>
+  </div>
+
+  <!-- Load order matters: each file attaches to window.Semente -->
+  <script src="js/config.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/animals.js"></script>
+  <script src="js/animals_farm.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/world_maps.js"></script>
+  <script src="js/world_maps_fields.js"></script>
+  <script src="js/world_maps_check.js"></script>
+  <script src="js/farm.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/entities_motion.js"></script>
+  <script src="js/entities_update.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/minigames.js"></script>
+  <script src="js/minigames_harvest.js"></script>
+  <script src="js/minigames_more.js"></script>
+  <script src="js/minigames_care.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/story_scenes_1.js"></script>
+  <script src="js/story_scenes_1b.js"></script>
+  <script src="js/story_scenes_2.js"></script>
+  <script src="js/story_scenes_3.js"></script>
+  <script src="js/story_scenes_3b.js"></script>
+  <script src="js/story_scenes_3c.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ui_hud.js"></script>
+  <script src="js/ui_menus.js"></script>
+  <script src="js/touch.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
