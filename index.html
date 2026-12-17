@@ -14,6 +14,8 @@
 
     <!-- HUD: day and energy (top left), self-esteem and approval (top right), tasks (bottom left) -->
     <div id="hud" class="layer hidden">
+      <!-- The four panels sit in a band: over the picture on a keyboard screen, under it upright on a touch screen (css/style.css). -->
+      <div id="hud-band" class="hud-band">
       <div class="panel hud-left">
         <div id="hud-day" class="hud-line"></div>
         <div id="hud-time" class="hud-line"></div>
@@ -37,8 +39,12 @@
         </div>
       </div>
 
-      <div class="panel hud-tasks">
-        <div class="panel-title" data-t="hud.tasks"></div>
+      <div class="panel hud-tasks" id="hud-tasks">
+        <button type="button" id="task-toggle" class="panel-title task-toggle" aria-expanded="false">
+          <span data-t="hud.tasks"></span>
+          <span id="task-count" class="task-count"></span>
+          <span class="task-caret" aria-hidden="true">&#9660;</span>
+        </button>
         <ul id="task-list" class="task-list"></ul>
       </div>
 
@@ -48,6 +54,7 @@
         <div id="farm-ready" class="hud-line"></div>
         <div id="farm-plot" class="hud-line hidden"></div>
         <div id="farm-stock" class="hud-line"></div>
+      </div>
       </div>
 
       <div id="pressure" class="pressure hidden" data-t="hud.pressure"></div>

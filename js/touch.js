@@ -10,6 +10,8 @@
  * Each button presses the same action as its key, through Input.press (held),
  * Input.tap (one press) or Input.release. Nothing else in the game changes.
  *
+ * After IDLE_MS with no touch, the buttons fade but stay tappable. A touch brings them back.
+ *
  * A touch screen is one whose main pointer is coarse (a finger). Adding "touch"
  * to the address forces the controls on, for testing with a mouse.
  *
@@ -46,6 +48,14 @@ window.Semente = window.Semente || {};
   var buttons = [];         // every [data-touch] button
   var shown = "";           // the mode last applied
   var resultCard = null;    // the minigame result card, found on first use
+  var IDLE_MS = 3000;       // the buttons fade after this long with no touch
+  var lastTouch = 0;        // when the screen was last touched (ms)
+
+  // Any touch on the screen wakes the buttons; they fade again after IDLE_MS without one.
+  function wake() {
+    lastTouch = Date.now();
+    if (root) root.classList.remove("idle");
+  }
 
   function resultUp() {
     if (!resultCard) resultCard = document.querySelector(".mg-result");
@@ -81,6 +91,8 @@ window.Semente = window.Semente || {};
   // released, so a direction cannot stick when a dialogue or a menu opens.
   function update() {
     if (!root) return;
+    var held = buttons.some(function (b) { return b.classList.contains("down"); });
+    if (!held && Date.now() - lastTouch > IDLE_MS) root.classList.add("idle");
     var mode = modeNow();
     if (mode === shown) return;
     shown = mode;
@@ -100,6 +112,9 @@ window.Semente = window.Semente || {};
     root = document.getElementById("touch");
     if (!root) return;
     document.documentElement.classList.add("touch-ui");
+    lastTouch = Date.now();
+    document.addEventListener("pointerdown", wake, true);
+    document.addEventListener("pointerup", wake, true);
     buttons = Array.prototype.slice.call(root.querySelectorAll("[data-touch]"));
     buttons.forEach(function (btn) {
       var name = btn.getAttribute("data-touch");

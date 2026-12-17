@@ -15,6 +15,7 @@
   --ink: #2a1f1a;
   --paper: #f5efe0;
   --panel-bg: rgba(42, 31, 26, 0.88);
+  --hud-bg: rgba(42, 31, 26, 0.6);        /* the HUD panels: see-through, so the map shows under them */
   --panel-text: #f7efdc;
   --gold: #e8c76a;
   --energy: #f2b53a;
@@ -145,6 +146,29 @@ button { font-family: inherit; }
   max-width: calc(170px * var(--u));
 }
 
+/* The HUD panels sit in a band over the picture. Upright on a touch screen the band moves
+ * under the picture instead (see the portrait rules near the end of this file). */
+.hud-band {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The HUD panels are see-through enough for the map to show under them. */
+.hud-band .panel {
+  background: var(--hud-bg);
+}
+
+/* Day and time share one line, so the day panel is two lines, not three. */
+.hud-left #hud-day,
+.hud-left #hud-time {
+  display: inline;
+}
+
+.hud-left #hud-day::after {
+  content: "  ·  ";
+}
+
 /* The farm panel (campo only): under the stat bars, top right. */
 .hud-farm {
   right: calc(4px * var(--u));
@@ -242,6 +266,35 @@ button { font-family: inherit; }
   opacity: 0.65;
   text-decoration: line-through;
 }
+
+/* The checklist folds to one line, with its count, until it is tapped. */
+.task-toggle {
+  display: flex;
+  align-items: center;
+  gap: calc(4px * var(--u));
+  width: 100%;
+  margin: 0 0 calc(2px * var(--u));
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.task-count {
+  font-weight: normal;
+  color: var(--panel-text);
+}
+
+.task-caret {
+  margin-left: auto;
+  font-size: calc(5px * var(--u));
+  color: var(--panel-text);
+}
+
+.hud-tasks .task-list { display: none; }
+.hud-tasks.open .task-list { display: block; }
 
 .pressure {
   position: absolute;
@@ -945,7 +998,7 @@ html, body { overscroll-behavior: none; }
   justify-content: center;
   margin: 0;
   padding: 0;
-  background: rgba(42, 31, 26, 0.62);
+  background: rgba(42, 31, 26, 0.5);
   color: var(--panel-text);
   border: 2px solid rgba(232, 199, 106, 0.75);
   border-radius: 12px;
@@ -954,6 +1007,11 @@ html, body { overscroll-behavior: none; }
 }
 
 .touch-btn:focus { outline: none; }
+
+.touch-btn { transition: opacity 0.4s ease; }
+
+/* After a few seconds with no touch the buttons fade, but stay tappable; a touch brings them back. */
+.touch.idle .touch-btn { opacity: 0.25; }
 
 .touch-btn.down {
   background: rgba(232, 199, 106, 0.85);
@@ -1003,7 +1061,7 @@ html, body { overscroll-behavior: none; }
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: rgba(245, 239, 224, 0.92);
+  background: rgba(245, 239, 224, 0.8);
   color: var(--ink);
   font-size: 16px;
 }
@@ -1045,6 +1103,32 @@ html, body { overscroll-behavior: none; }
 /* Upright: the controls sit below the view, and the hint shows at their top. */
 #stage.portrait .touch-hint { display: block; }
 #stage.portrait .touch { top: calc(var(--view-h) + var(--safe-top)); }
+
+/* Upright on a touch screen, the view is the top of the screen and nothing covers it.
+ * The HUD panels stack in the space under the picture, and the seed keys sit above
+ * Observar, Diário and Menu, so Diário can be tapped. */
+#stage.portrait #view { overflow: visible; }
+#stage.portrait #feedback { overflow: hidden; }
+
+#stage.portrait .hud-band {
+  top: calc(var(--view-h) + 34px);
+  right: calc(6px + env(safe-area-inset-right, 0px));
+  bottom: auto;
+  left: calc(6px + env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6px * var(--u));
+}
+
+#stage.portrait .hud-band > .panel {
+  position: static;
+  max-width: 60%;
+}
+
+#stage.portrait .touch.farm-keys .touch-keys {
+  bottom: calc(244px + env(safe-area-inset-bottom, 0px));
+}
 
 /* Upright: the small buttons stack above the action button, clear of the D-pad's right side. */
 #stage.portrait .touch-small { flex-direction: column; align-items: flex-end; }

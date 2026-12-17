@@ -97,6 +97,10 @@ window.Semente = window.Semente || {};
     if (!force && sig === lastTaskSig) return;
     lastTaskSig = sig;
 
+    var done = 0;
+    list.forEach(function (t) { if (t.done) done++; });
+    S.UI.setText(el.taskCount, list.length ? done + "/" + list.length : "");
+
     var ul = el.taskList;
     ul.textContent = "";
     if (list.length === 0) {
@@ -257,6 +261,13 @@ window.Semente = window.Semente || {};
     speech.node.appendChild(speech.name);
     speech.node.appendChild(speech.text);
     el.hud.appendChild(speech.node);
+
+    // The checklist folds to one line, with its count, until it is tapped.
+    el.taskToggle.addEventListener("click", function () {
+      var open = !el.hudTasks.classList.contains("open");
+      el.hudTasks.classList.toggle("open", open);
+      el.taskToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
 
     choiceName = el.taskName;
     helpLabel = el.taskScreen.querySelector('[data-action="help"]');
